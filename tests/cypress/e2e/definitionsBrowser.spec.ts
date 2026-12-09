@@ -37,15 +37,15 @@ function checkNodeExists(path: string, propertyName: string = undefined) {
 }
 
 function restartBundle() {
-    cy.runProvisioningScript([{stopBundle: TEST_BUNDLE}]);
-    cy.runProvisioningScript([{startBundle: TEST_BUNDLE}]);
+    cy.runProvisioningScript({script: [{stopBundle: TEST_BUNDLE}]});
+    cy.runProvisioningScript({script: [{startBundle: TEST_BUNDLE}]});
 }
 
 describe('definitions browser tests (/modules/tools/definitionsBrowser.jsp)', () => {
     beforeEach(() => {
         // Do the provisioning
-        cy.installBundle('testData/definitionsBrowser/tools-test-with-definitions-cnd-0.0.1.jar');
-        cy.runProvisioningScript([{startBundle: TEST_BUNDLE}]);
+        cy.installModule('testData/definitionsBrowser/tools-test-with-definitions-cnd-0.0.1.jar');
+        cy.runProvisioningScript({script: [{startBundle: TEST_BUNDLE}]});
         // Create a site
         createSite(SITE_KEY, {
             templateSet: 'tools-test-with-definitions-cnd',
@@ -74,7 +74,7 @@ describe('definitions browser tests (/modules/tools/definitionsBrowser.jsp)', ()
     });
     afterEach(() => {
         deleteSite(SITE_KEY);
-        cy.runProvisioningScript([{uninstallBundle: TEST_BUNDLE}]);
+        cy.runProvisioningScript({script: [{uninstallBundle: TEST_BUNDLE}]});
     });
 
     it('the bundle should not be listed once removed from the definitions browser page', () => {
@@ -146,8 +146,8 @@ describe('definitions browser tests (/modules/tools/definitionsBrowser.jsp)', ()
         cy.get(testComponentToRemove).should('be.visible');
         // WHEN
         // I deploy the new version of the module
-        cy.installBundle('testData/definitionsBrowser/tools-test-with-definitions-cnd-0.0.2.jar');
-        cy.runProvisioningScript([{startBundle: TEST_BUNDLE_V2}]);
+        cy.installModule('testData/definitionsBrowser/tools-test-with-definitions-cnd-0.0.2.jar');
+        cy.runProvisioningScript({script: [{startBundle: TEST_BUNDLE_V2}]});
         cy.visit('/modules/tools/definitionsBrowser.jsp');
         // Type to remove is listed
         cy.get(testComponentToRemove).should('be.visible');
@@ -161,6 +161,6 @@ describe('definitions browser tests (/modules/tools/definitionsBrowser.jsp)', ()
         cy.get(testComponentToRemove).should('not.exist');
 
         // Clean up bundle v2
-        cy.runProvisioningScript([{uninstallBundle: TEST_BUNDLE_V2}]);
+        cy.runProvisioningScript({script: [{uninstallBundle: TEST_BUNDLE_V2}]});
     });
 });
