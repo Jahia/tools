@@ -20,6 +20,7 @@
 <%@ page import="javax.jcr.nodetype.NodeTypeIterator" %>
 <%@ page import="javax.jcr.nodetype.PropertyDefinition" %>
 <%@ page import="javax.jcr.version.Version" %>
+<%@ page import="javax.jcr.version.VersionHistory" %>
 <%@ page import="javax.jcr.version.VersionIterator" %>
 <%@ page import="java.util.*" %>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
@@ -141,13 +142,22 @@
         pageContext.setAttribute("node", node);
         pageContext.setAttribute("currentNode", node);
         if (jcrSession instanceof JCRSessionWrapper && node instanceof JCRNodeWrapper && ((JCRNodeWrapper) node).getProvider().isVersioningAvailable() && node.isNodeType(Constants.MIX_VERSIONABLE)) {
-            VersionIterator versionIterator = jcrSession.getWorkspace().getVersionManager().getVersionHistory(node.getPath()).getAllLinearVersions();
-            pageContext.setAttribute("versionIterator", versionIterator);
+            VersionHistory versionHistory = null;
+            try {
+                versionHistory = jcrSession.getWorkspace().getVersionManager().getVersionHistory(node.getPath());
+            } catch (UnsupportedRepositoryOperationException e) {
+                // Jahia 8.2.4.0+ writes no JCR version: a versionable node may have no version history
+                pageContext.setAttribute("noVersionHistory", Boolean.TRUE);
+            }
+            if (versionHistory != null) {
+                VersionIterator versionIterator = versionHistory.getAllLinearVersions();
+                pageContext.setAttribute("versionIterator", versionIterator);
 
-            Version v = jcrSession.getWorkspace().getVersionManager().getVersionHistory(node.getPath()).getRootVersion();
-            List<StringBuffer> lines = new ArrayList<StringBuffer>();
-            traceVersionTree(v, lines, new HashMap<String, int[]>(), 0, 0);
-            pageContext.setAttribute("versionGraph", lines);
+                Version v = versionHistory.getRootVersion();
+                List<StringBuffer> lines = new ArrayList<StringBuffer>();
+                traceVersionTree(v, lines, new HashMap<String, int[]>(), 0, 0);
+                pageContext.setAttribute("versionGraph", lines);
+            }
         }
 %>
 <head>
@@ -650,6 +660,11 @@
         </c:if>
 
         <c:if test="${showVersions}">
+          <c:choose>
+            <c:when test="${noVersionHistory}">
+            <em>This node has no JCR version history.</em><br>
+            </c:when>
+            <c:otherwise>
             <strong>Linear history:&nbsp;</strong>[<c:forEach items="${versionIterator}" var="version"
                                                               varStatus="status">${status.index > 0 ? ", " : ""}<a
                 href="#version"
@@ -660,6 +675,8 @@
 </c:forEach>
     </pre>
             <br>
+            </c:otherwise>
+          </c:choose>
         </c:if>
         <div style="position: absolute; right: 20px; top: 10px; font-size: 80%">
     </fieldset>
