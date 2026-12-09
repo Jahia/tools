@@ -147,6 +147,7 @@
                 versionHistory = jcrSession.getWorkspace().getVersionManager().getVersionHistory(node.getPath());
             } catch (UnsupportedRepositoryOperationException e) {
                 // Jahia 8.2.4.0+ writes no JCR version: a versionable node may have no version history
+                pageContext.setAttribute("noVersionHistory", Boolean.TRUE);
             }
             if (versionHistory != null) {
                 VersionIterator versionIterator = versionHistory.getAllLinearVersions();
@@ -659,6 +660,11 @@
         </c:if>
 
         <c:if test="${showVersions}">
+          <c:choose>
+            <c:when test="${noVersionHistory}">
+            <em>This node has no JCR version history.</em><br>
+            </c:when>
+            <c:otherwise>
             <strong>Linear history:&nbsp;</strong>[<c:forEach items="${versionIterator}" var="version"
                                                               varStatus="status">${status.index > 0 ? ", " : ""}<a
                 href="#version"
@@ -669,6 +675,8 @@
 </c:forEach>
     </pre>
             <br>
+            </c:otherwise>
+          </c:choose>
         </c:if>
         <div style="position: absolute; right: 20px; top: 10px; font-size: 80%">
     </fieldset>
