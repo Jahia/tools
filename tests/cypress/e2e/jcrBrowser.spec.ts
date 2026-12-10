@@ -88,8 +88,11 @@ describe('JCR browser (/modules/tools/jcrBrowser.jsp)', () => {
         openJcrBrowser({path: FOLDER_PATH, showVersions: 'true'}).then(doc => {
             const text = doc.body.textContent;
             expect(text, 'page').not.to.contain('Exception');
-            expect(text, 'version section').to.contain('Linear history').and.to.contain('jcr:rootVersion')
-                .and.to.contain('Full version graph');
+            const linearHistory = Array.from(doc.querySelectorAll('a[href="#version"]')).map(a => a.textContent);
+            expect(linearHistory, 'linear history').to.include('jcr:rootVersion');
+            const graph = Array.from(doc.querySelectorAll('pre'))
+                .find(pre => pre.previousElementSibling?.textContent.startsWith('Full version graph'));
+            expect(graph?.textContent, 'full version graph').to.contain('jcr:rootVersion');
         });
     });
 
@@ -97,7 +100,8 @@ describe('JCR browser (/modules/tools/jcrBrowser.jsp)', () => {
         openJcrBrowser({path: FOLDER_PATH, showVersions: 'true'}).then(doc => {
             const text = doc.body.textContent;
             expect(text, 'page').not.to.contain('Exception');
-            expect(text, 'version section').to.contain('This node has no JCR version history.');
+            expect(text, 'version section').to.contain('This node has no JCR version history.')
+                .and.not.to.contain('Linear history');
         });
     });
 });
