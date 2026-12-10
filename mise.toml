@@ -1,0 +1,4 @@
+# @jahia/cypress 8.x pulls @faker-js/faker 10, which needs Node 20.19+; static analysis reads only this root file
+[tools]
+node = "22"
+yarn = "1.22.22"

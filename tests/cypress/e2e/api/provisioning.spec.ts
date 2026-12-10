@@ -36,8 +36,7 @@ site: 'digitall'`);
         cy.reload();
         cy.waitUntil(() => getStartedModulesVersion().then(modules => modules.some(module => module.id === 'skins' && module.version === '8.2.0')), {timeout: 30000});
         cy.runProvisioningScript({
-            fileContent: '- uninstallBundle: "mvn:org.jahia.modules/skins/8.2.0"',
-            type: 'application/yaml'
+            script: {fileContent: '- uninstallBundle: "mvn:org.jahia.modules/skins/8.2.0"', type: 'application/yaml'}
         });
         cy.logout();
     });

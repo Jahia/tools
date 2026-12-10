@@ -27,7 +27,7 @@ export const setDeprecationCustomConfig = (deprecatedPatternsByProvider: Map<str
         configIdentifier: DEPRECATION_CONFIG_ID,
         properties: properties
     };
-    cy.runProvisioningScript({fileContent: JSON.stringify([conf]), type: 'application/json'});
+    cy.runProvisioningScript({script: {fileContent: JSON.stringify([conf]), type: 'application/json'}});
 };
 
 // Deletes the configuration that setDeprecationCustomConfig creates, and keeps the other configurations of the factory.
