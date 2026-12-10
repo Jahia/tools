@@ -82,4 +82,26 @@ describe('JCR browser (/modules/tools/jcrBrowser.jsp)', () => {
                 .to.contain(missingMixin);
         });
     });
+
+    // Jahia writes no JCR version from 8.2.4.0, so a new node has a version history before it and none from it.
+    it.since('<8.2.4', 'shows the version history of a node', () => {
+        openJcrBrowser({path: FOLDER_PATH, showVersions: 'true'}).then(doc => {
+            const text = doc.body.textContent;
+            expect(text, 'page').not.to.contain('Exception');
+            const linearHistory = Array.from(doc.querySelectorAll('a[href="#version"]')).map(a => a.textContent);
+            expect(linearHistory, 'linear history').to.include('jcr:rootVersion');
+            const graph = Array.from(doc.querySelectorAll('pre'))
+                .find(pre => pre.previousElementSibling?.textContent.startsWith('Full version graph'));
+            expect(graph?.textContent, 'full version graph').to.contain('jcr:rootVersion');
+        });
+    });
+
+    it.since('8.2.4.0', 'says that a node has no JCR version history', () => {
+        openJcrBrowser({path: FOLDER_PATH, showVersions: 'true'}).then(doc => {
+            const text = doc.body.textContent;
+            expect(text, 'page').not.to.contain('Exception');
+            expect(text, 'version section').to.contain('This node has no JCR version history.')
+                .and.not.to.contain('Linear history');
+        });
+    });
 });
