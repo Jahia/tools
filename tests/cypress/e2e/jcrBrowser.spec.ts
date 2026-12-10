@@ -88,7 +88,8 @@ describe('JCR browser (/modules/tools/jcrBrowser.jsp)', () => {
         openJcrBrowser({path: FOLDER_PATH, showVersions: 'true'}).then(doc => {
             const text = doc.body.textContent;
             expect(text, 'page').not.to.contain('Exception');
-            expect(text, 'version section').to.contain('Linear history').and.to.contain('jcr:rootVersion');
+            expect(text, 'version section').to.contain('Linear history').and.to.contain('jcr:rootVersion')
+                .and.to.contain('Full version graph');
         });
     });
 
